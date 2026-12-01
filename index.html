@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Austiar House — Warisan Keraton Dine-In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="polish.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="batik-watermark" aria-hidden="true"></div>
+
+  <!-- ====================================================== -->
+  <!-- HALAMAN 1: LOGIN & MINTA KODE MEJA KE PELAYAN          -->
+  <!-- ====================================================== -->
+  <section id="loginView" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-eyebrow">◆ WARISAN KERATON YOGYAKARTA</span>
+        <h1 class="login-title">Austiar House</h1>
+        <p class="login-subtitle">
+          Sugeng rawuh. Silakan lakukan registrasi tamu sebelum melihat daftar hidangan.
+        </p>
+      </div>
+
+      <div class="login-status-row">
+        <span id="loginConnectionBadge" class="status-pill status-pill--muted">
+          <span class="dot"></span>
+          <span id="loginConnectionText">Menghubungkan...</span>
+        </span>
+      </div>
+
+      <!-- Langkah 1: Masukkan Nama Tamu -->
+      <form id="nameStepForm" class="guest-form">
+        <label class="form-group">
+          <span class="form-label">Langkah 1 ◆ Nama Tamu</span>
+          <input
+            id="guestNameInput"
+            type="text"
+            class="input-field"
+            placeholder="Masukkan nama Anda (min. 2 huruf)"
+            required
+            minlength="2"
+            autocomplete="name"
+          />
+        </label>
+
+        <p id="nameStepError" class="form-error is-hidden"></p>
+
+        <button class="btn-primary btn-block" type="submit">
+          Lanjut Minta Kode Meja ◆
+        </button>
+      </form>
+
+      <!-- Langkah 2: Minta Kode Meja ke Pelayan & Masukkan Kode -->
+      <form id="tableStepForm" class="guest-form is-hidden">
+        <div class="waiter-notice">
+          <p class="eyebrow">◆ LANGKAH 2 — KONFIRMASI PELAYAN</p>
+          <p class="waiter-notice-text">
+            Halo, <strong id="greetingGuestName">Tamu</strong>! Permintaan meja Anda sedang diteruskan ke pelayan.
+          </p>
+          <div id="waiterQueueStatus" class="queue-status is-hidden">
+            <span class="pulse-dot"></span>
+            <span id="waiterQueueText">Menunggu kode meja dari aplikasi pelayan...</span>
+          </div>
+        </div>
+
+        <!-- 3D Kartu Meja dari Pelayan -->
+        <div id="assignedCardStage" class="card3d-stage is-hidden">
+          <div id="assignedTableCard3D" class="card3d">
+            <div class="card3d-glare" aria-hidden="true"></div>
+            <div class="card3d-top">
+              <span class="card3d-eyebrow">◆ KARTU MEJA RESMI</span>
+              <span class="card3d-verified">TERVERIFIKASI</span>
+            </div>
+            <div class="card3d-center">
+              <span class="card3d-label">KODE MEJA ANDA</span>
+              <strong id="card3dTableCode" class="card3d-code">MJ-01</strong>
+            </div>
+            <div class="card3d-bottom">
+              <div>
+                <span class="card3d-label">TAMU</span>
+                <span id="card3dGuestName" class="card3d-guest">-</span>
+              </div>
+              <span class="card3d-hint">Geser kartu 3D</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="form-group">
+          <span class="form-label">Kode Meja (Otomatis dari Pelayan atau Isi Manual)</span>
+          <input
+            id="tableCodeInput"
+            type="text"
+            class="input-field input-field--code"
+            placeholder="Contoh: TEST-01"
+            required
+            autocomplete="off"
+          />
+        </label>
+
+        <p id="tableStepError" class="form-error is-hidden"></p>
+
+        <div class="login-actions">
+          <button id="guestSubmitBtn" class="btn-primary btn-block" type="submit">
+            Masuk ke Menu ◆
+          </button>
+          <button id="backToNameBtn" class="btn-secondary btn-block" type="button">
+            ← Ganti Nama Tamu
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ====================================================== -->
+  <!-- HALAMAN 2: MENU MAKANAN & PEMESANAN                    -->
+  <!-- ====================================================== -->
+  <div id="menuView" class="is-hidden">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-eyebrow">◆ WARISAN KERATON</span>
+          <h1 class="brand-title">Austiar House</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="connectionBadge" class="status-pill status-pill--muted">
+            <span class="dot"></span>
+            <span id="connectionText">Memuat...</span>
+          </span>
+
+          <span id="activeTableBadge" class="table-pill table-pill--static">
+            <span class="diamond">◆</span>
+            <span id="tableBadgeText">Meja -</span>
+          </span>
+
+          <span id="seatTimerBadge" class="seat-timer is-hidden" title="Sisa waktu duduk di meja ini">
+            <span aria-hidden="true">⏳</span>
+            <span id="seatTimerText">03:00</span>
+          </span>
+
+          <button
+            id="logoutGuestBtn"
+            class="btn-secondary btn-sm"
+            type="button"
+            title="Keluar / Ganti Meja"
+          >
+            Keluar
+          </button>
+
+          <button
+            id="themeToggleBtn"
+            class="icon-btn"
+            type="button"
+            aria-label="Ganti tema tampilan"
+            title="Ganti Tema"
+          >
+            ◐
+          </button>
+        </div>
+      </div>
+    </header>
+
+  <!-- Main Workspace -->
+  <main class="page-shell">
+    <section class="menu-column">
+      <!-- Hero Intro -->
+      <div class="hero-banner">
+        <p class="eyebrow">◆ ANGKRINGAN NINGRAT YOGYAKARTA</p>
+        <h2 class="hero-title">Sajian Hangat Tungku Arang</h2>
+        <p class="hero-subtitle">
+          Pilih hidangan pilihan keraton langsung dari meja Anda. Pesanan diteruskan seketika ke dapur.
+        </p>
+      </div>
+
+      <!-- Search & Category Filter -->
+      <div class="controls-bar">
+        <div class="search-wrap">
+          <input
+            id="searchInput"
+            type="search"
+            class="input-field"
+            placeholder="Cari nasi kucing, sate klathak, wedang..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div id="categoryChips" class="chips-row" role="tablist" aria-label="Kategori Menu">
+          <button class="chip is-active" data-category="all" type="button">Semua</button>
+        </div>
+      </div>
+
+      <!-- Menu Grid -->
+      <div id="menuGrid" class="menu-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Desktop / Tablet Sticky Order Dock -->
+    <aside class="order-dock" aria-label="Ringkasan Pesanan">
+      <div class="dock-card">
+        <div class="dock-header">
+          <div>
+            <p class="eyebrow">◆ PESANAN MEJA</p>
+            <h3 class="dock-title">Daftar Hidangan</h3>
+          </div>
+          <span id="dockCountBadge" class="count-pill">0 item</span>
+        </div>
+
+        <div id="dockGuestInfo" class="guest-summary"></div>
+
+        <div id="cartItemsContainer" class="cart-list">
+          <p class="cart-empty">Belum ada hidangan dipilih. Sentuh <strong>+ Tambah</strong> pada menu.</p>
+        </div>
+
+        <div class="dock-footer">
+          <div class="total-row">
+            <span>Total</span>
+            <span id="cartTotalText" class="price-lg">Rp 0</span>
+          </div>
+
+          <button id="submitOrderBtn" class="btn-primary btn-block" type="button" disabled>
+            Kirim Pesanan ◆
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <div id="mobileCartBar" class="mobile-cart-bar is-hidden">
+    <div class="mobile-cart-info">
+      <span id="mobileCartCount" class="mobile-cart-count">0 item</span>
+      <span id="mobileCartTotal" class="mobile-cart-total">Rp 0</span>
+    </div>
+    <button id="openCartSheetBtn" class="btn-primary" type="button">
+      Lihat Pesanan ◆
+    </button>
+  </div>
+
+  <!-- Mobile Cart Drawer -->
+  <div id="cartSheetBackdrop" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="modal-card modal-card--sheet">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">◆ RINGKASAN</p>
+          <h3 id="sheetTitle" class="modal-title">Pesanan Anda</h3>
+        </div>
+        <button id="closeCartSheetBtn" class="icon-btn" type="button" aria-label="Tutup">✕</button>
+      </div>
+
+      <div id="mobileCartItemsContainer" class="cart-list"></div>
+
+      <div class="dock-footer">
+        <div class="total-row">
+          <span>Total</span>
+          <span id="mobileSheetTotal" class="price-lg">Rp 0</span>
+        </div>
+        <button id="mobileSubmitOrderBtn" class="btn-primary btn-block" type="button" disabled>
+          Kirim Pesanan ◆
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Order Receipt Modal -->
+    <div id="receiptModalBackdrop" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">◆ PESANAN DITERIMA</p>
+            <h3 id="receiptTitle" class="modal-title">Dapur Sedang Menyiapkan</h3>
+          </div>
+          <button id="closeReceiptModalBtn" class="icon-btn" type="button" aria-label="Tutup">✕</button>
+        </div>
+
+        <div id="receiptBody" class="receipt-body"></div>
+
+        <button id="receiptDoneBtn" class="btn-secondary btn-block" type="button">
+          Pesan Hidangan Lain
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
